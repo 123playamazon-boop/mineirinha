@@ -60,6 +60,15 @@
   @keyframes wvup{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
   .wvbar .wvh{color:var(--accent2); font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; margin-bottom:3px}
   .wvbar .wvp{font-size:12.5px; line-height:1.5; color:#f0e6d8} .wvbar .wvp b{color:#fff}
+  .iosov{display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,.82); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:24px}
+  .iosov.show{display:flex}
+  .iosbox{background:linear-gradient(160deg,#1a1210,#0f0b0a); border:1.5px solid var(--accent); border-radius:20px; padding:26px 22px; max-width:360px; width:100%; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,.6); position:relative}
+  .iosclose{position:absolute; top:10px; right:14px; color:#9a938c; font-size:20px; cursor:pointer; line-height:1}
+  .iosh{color:var(--accent2); font-size:17px; font-weight:800; margin-bottom:10px}
+  .iosp{color:#f0e6d8; font-size:14px; line-height:1.55; margin-bottom:16px} .iosp b{color:#fff}
+  .ioslink{background:#241c18; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:12px; color:#e8b65a; word-break:break-all; margin-bottom:12px}
+  .ioscopy{width:100%; background:var(--accent); color:#fff; border:none; border-radius:12px; padding:14px; font-size:15px; font-weight:800; cursor:pointer; margin-bottom:12px; font-family:inherit}
+  .iostip{color:#9a938c; font-size:12.5px; line-height:1.5}
 
   .sec{margin:26px 0}
   .eyebrow{font-size:10.5px; letter-spacing:.22em; text-transform:uppercase; color:var(--accent); font-weight:800; margin-bottom:8px}
@@ -229,6 +238,17 @@
   <div><div class="tx" id="toastTx"><b>Rafael</b> de São Paulo<br>acabou de entrar no VIP</div><div class="tt"><span class="d"></span><span id="toastTt">agora mesmo</span></div></div>
 </div>
 
+<div class="iosov" id="iosov">
+  <div class="iosbox">
+    <div class="iosclose" id="iosclose">✕</div>
+    <div class="iosh">☝️ falta 1 passo pra entrar</div>
+    <div class="iosp">o acesso trava aqui dentro do app 🔒 toque nos <b>••• (3 pontinhos)</b> aí em cima e escolha <b>"Abrir no navegador"</b></div>
+    <div class="ioslink" id="ioslink"></div>
+    <button class="ioscopy" id="ioscopy">copiar o link</button>
+    <div class="iostip">ou copie o link e cole no Safari — seu acesso abre normal 🔥</div>
+  </div>
+</div>
+
 <script>
 (function(){
   var PRIVACY_URL = "https://privacy.com.br/profile/Soumineirinha";  // <- troque por modelo
@@ -240,6 +260,35 @@
   try{var ua=navigator.userAgent||"";
     if(/Instagram|FBAN|FBAV|FB_IAB|Line\/|Messenger/i.test(ua)){document.getElementById('warn').classList.add('show');}
   }catch(e){}
+  try{
+    var uaX=navigator.userAgent||"";
+    var isWV=/Instagram|FBAN|FBAV|FB_IAB|Line\/|Messenger/i.test(uaX);
+    var isAnd=/Android/i.test(uaX), isIOS=/iPhone|iPad|iPod/i.test(uaX);
+    if(isWV){
+      document.querySelectorAll('.golink').forEach(function(a){
+        a.addEventListener('click',function(ev){
+          var target=a.getAttribute('href')||PRIVACY_URL;
+          if(isAnd){
+            ev.preventDefault();
+            var bare=target.replace(/^https?:\/\//,'');
+            var intentUrl='intent://'+bare+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(target)+';end';
+            try{ window.location.href=intentUrl; }catch(e){ window.location.href=target; }
+          } else if(isIOS){
+            ev.preventDefault(); showIosOverlay(target);
+          }
+        });
+      });
+    }
+  }catch(e){}
+  function showIosOverlay(u){
+    try{
+      var ln=document.getElementById('ioslink'); if(ln) ln.textContent=u;
+      var ov=document.getElementById('iosov'); if(!ov) return; ov.classList.add('show');
+      var cp=document.getElementById('ioscopy');
+      if(cp) cp.onclick=function(){ try{ navigator.clipboard.writeText(u).then(function(){cp.textContent='link copiado ✓ cola no Safari';}); }catch(e){} };
+      var cl=document.getElementById('iosclose'); if(cl) cl.onclick=function(){ ov.classList.remove('show'); };
+    }catch(e){}
+  }
   try{var el=document.getElementById('cnt'); var v=3812;
     setInterval(function(){ v += Math.floor(Math.random()*7)+1; el.textContent = v.toLocaleString('pt-BR'); }, 2200);
   }catch(e){}
